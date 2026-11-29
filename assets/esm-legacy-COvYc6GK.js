@@ -1,0 +1,1 @@
+System.register(["./index-legacy-CUR39ee2.js"],function(e,r){"use strict";var t,s;return{setters:[e=>{t=e.aM,s=e.aK}],execute:function(){e("Browser",t("Browser",{web:()=>s(()=>r.import("./web-legacy-OMRMFfwh.js"),void 0,r.meta.url).then(e=>new e.BrowserWeb)}))}}});

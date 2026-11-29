@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chrono Rift — Signing you in…</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #0d0920; color: #f3e9ff;
+    font-family: Georgia, 'Times New Roman', serif; min-height: 100vh; }
+  .wrap { min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; padding: 24px; box-sizing: border-box;
+    background: radial-gradient(ellipse at 50% 30%, #2a1a5e 0%, #0d0920 65%); }
+  h1 { font-size: 26px; letter-spacing: 3px; color: #ffd98a; margin: 18px 0 6px; }
+  p { color: #b9a8d9; font-family: Arial, sans-serif; font-size: 15px; margin: 6px 0; }
+  .ring { width: 54px; height: 54px; border-radius: 50%;
+    border: 4px solid rgba(255, 217, 138, .25); border-top-color: #ffd98a;
+    animation: spin 0.9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  a.btn { display: none; margin-top: 22px; padding: 14px 28px; border-radius: 10px;
+    background: linear-gradient(180deg, #ffb52e, #f08c0a); color: #241100;
+    font-family: Arial, sans-serif; font-weight: bold; font-size: 16px; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="ring"></div>
+  <h1>CHRONO RIFT</h1>
+  <p id="msg">Signing you in with Google…</p>
+  <a class="btn" id="back" href="#">Return to the game</a>
+</div>
+<script src="https://www.gstatic.com/firebasejs/11.0.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.0.0/firebase-auth-compat.js"></script>
+<script>
+  // Chrono Rift Google sign-in bridge (hosted on the preview site).
+  // The game (Electron / Android app) opens this page in the system browser
+  // because signInWithPopup cannot run inside those shells. We complete the
+  // Google sign-in here and hand the resulting ID token back to the game
+  // through its chronorift:// deep link. The Firebase config below is
+  // injected at build time from the same .env values the game uses
+  // (see the chrono-auth-bridge plugin in vite.config.ts).
+  var CONFIG = {"apiKey":"AIzaSyC1WXFLkdEKyszdidT2tBHZ2bjoQkVXD48","authDomain":"bangladeshishop.firebaseapp.com","projectId":"bangladeshishop","storageBucket":"bangladeshishop.firebasestorage.app","messagingSenderId":"959542850709","appId":"1:959542850709:web:b96c5cab4a0cc23d6d579c"};
+  var params = new URLSearchParams(window.location.search);
+  var state = params.get('state') || '';
+  var msg = document.getElementById('msg');
+  var back = document.getElementById('back');
+
+  function backToGame(query) {
+    var url = 'chronorift://auth?' + query;
+    back.href = url;
+    back.style.display = 'inline-block';
+    window.location.href = url;
+  }
+  function fail(code) {
+    backToGame('error=' + encodeURIComponent(code) + '&state=' + encodeURIComponent(state));
+  }
+
+  if (!CONFIG) {
+    msg.textContent = 'Sign-in is not configured on this page.';
+    fail('auth/not-configured');
+  } else if (!window.firebase || !firebase.auth) {
+    msg.textContent = 'Could not load the sign-in service. Check your connection.';
+    fail('auth/network-request-failed');
+  } else {
+    try {
+      firebase.initializeApp(CONFIG);
+      var provider = new firebase.auth.GoogleAuthProvider();
+      firebase.auth().signInWithPopup(provider).then(function (result) {
+        var cred = firebase.auth.GoogleAuthProvider.credentialFromResult(result);
+        var token = cred && cred.idToken;
+        if (!token) { fail('auth/invalid-credential'); return; }
+        msg.textContent = 'Signed in! Returning to the game…';
+        backToGame('idToken=' + encodeURIComponent(token) + '&state=' + encodeURIComponent(state));
+      }).catch(function (e) {
+        fail((e && e.code) || 'auth/unknown');
+      });
+    } catch (e) {
+      fail((e && e.code) || 'auth/internal-error');
+    }
+  }
+</script>
+</body>
+</html>
