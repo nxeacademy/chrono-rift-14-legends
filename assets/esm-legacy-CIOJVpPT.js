@@ -1,1 +1,0 @@
-System.register(["./index-legacy-CUR39ee2.js"],function(e,t){"use strict";var r,n;return{setters:[e=>{r=e.aM,n=e.aK}],execute:function(){e("App",r("App",{web:()=>n(()=>t.import("./web-legacy-BFkL759k.js"),void 0,t.meta.url).then(e=>new e.AppWeb)}))}}});
