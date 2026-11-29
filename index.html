@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script type="module" crossorigin src="./assets/polyfills-D6Ptc4W8.js"></script>
+
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/webp" href="./logo.webp" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Chrono Rift: 14 Legends</title>
+    <script>
+      /* Chrono Rift legacy-WebView safety net. Written in plain ES5 ON
+         PURPOSE: it must run on Android 8-era WebViews (Chrome 55-70)
+         before any bundle code. It polyfills the few runtime APIs the
+         bundle uses unguarded, and installs a boot watchdog so a device
+         that cannot run the game shows a readable message instead of a
+         silent black screen (the v1.0-v1.2 Android bug). */
+      (function () {
+        // globalThis (Chrome 71+)
+        if (typeof globalThis === 'undefined') {
+          try {
+            Object.defineProperty(window, 'globalThis', { value: window, configurable: true });
+          } catch (e) { window.globalThis = window; }
+        }
+        // queueMicrotask (Chrome 71+)
+        if (typeof window.queueMicrotask !== 'function') {
+          window.queueMicrotask = function (cb) {
+            Promise.resolve().then(cb).catch(function (err) {
+              setTimeout(function () { throw err; }, 0);
+            });
+          };
+        }
+        // String.prototype.padStart (Chrome 57+)
+        if (!String.prototype.padStart) {
+          String.prototype.padStart = function (targetLength, padString) {
+            var s = String(this);
+            var pad = padString === undefined ? ' ' : String(padString);
+            var padLen = targetLength - s.length;
+            if (padLen <= 0 || pad.length === 0) return s;
+            var out = '';
+            while (out.length < padLen) out += pad;
+            return out.slice(0, padLen) + s;
+          };
+        }
+        // Promise.prototype.finally (Chrome 63+)
+        if (typeof Promise !== 'undefined' && !Promise.prototype['finally']) {
+          Promise.prototype['finally'] = function (onFinally) {
+            var P = this.constructor;
+            var cb = typeof onFinally === 'function' ? onFinally : function () {};
+            return this.then(
+              function (value) { return P.resolve(cb()).then(function () { return value; }); },
+              function (reason) { return P.resolve(cb()).then(function () { throw reason; }); }
+            );
+          };
+        }
+        // Boot watchdog: src/main.tsx sets window.__chronoBooted = true
+        // once the bundle has executed and React has been kicked off.
+        window.__chronoBootTimer = setTimeout(function () {
+          if (window.__chronoBooted) return;
+          var root = document.getElementById('root');
+          if (!root || root.childNodes.length > 0) return;
+          root.innerHTML =
+            '<div style="min-height:100vh;background:#070510;color:#f3ead8;font-family:sans-serif;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;">' +
+            '<div style="max-width:420px;">' +
+            '<div style="font-size:22px;font-weight:bold;color:#fbbf24;letter-spacing:2px;margin-bottom:12px;">CHRONO RIFT</div>' +
+            '<div style="font-size:16px;line-height:1.5;margin-bottom:10px;">The game could not start on this device.</div>' +
+            '<div style="font-size:13px;line-height:1.6;color:#c4b5fd;">The built-in Android WebView is too old to run the game. Please update <b>Android System WebView</b> and <b>Chrome</b> from the Play Store, then reopen Chrono Rift.</div>' +
+            '</div></div>';
+        }, 6000);
+      })();
+    </script>
+    <script type="module" crossorigin src="./assets/index-DFgbga6s.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CCtZRgR4.css">
+    <script type="module">import.meta.url;import("_").catch(()=>1);(async function*(){})().next();if(location.protocol!="file:"){window.__vite_is_modern_browser=true}</script>
+    <script type="module">!function(){if(window.__vite_is_modern_browser)return;console.warn("vite: loading legacy chunks, syntax error above and the same error below should be ignored");var e=document.getElementById("vite-legacy-polyfill"),n=document.createElement("script");n.src=e.src,n.onload=function(){System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))},document.body.appendChild(n)}();</script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script nomodule>!function(){var e=document,t=e.createElement("script");if(!("noModule"in t)&&"onbeforeload"in t){var n=!1;e.addEventListener("beforeload",(function(e){if(e.target===t)n=!0;else if(!e.target.hasAttribute("nomodule")||!n)return;e.preventDefault()}),!0),t.type="module",t.src=".",e.head.appendChild(t),t.remove()}}();</script>
+    <script nomodule crossorigin id="vite-legacy-polyfill" src="./assets/polyfills-legacy-BO9qPkV1.js"></script>
+    <script nomodule crossorigin id="vite-legacy-entry" data-src="./assets/index-legacy-CXj1s6Gu.js">System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))</script>
+  </body>
+</html>
