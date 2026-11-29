@@ -33,14 +33,18 @@
 <script>
   // Chrono Rift Google sign-in bridge (hosted on the preview site).
   // The game (Electron / Android app) opens this page in the system browser
-  // because signInWithPopup cannot run inside those shells. We complete the
+  // because Google sign-in cannot run inside those shells. We complete the
   // Google sign-in here and hand the resulting ID token back to the game
   // through its chronorift:// deep link. The Firebase config below is
   // injected at build time from the same .env values the game uses
   // (see the chrono-auth-bridge plugin in vite.config.ts).
   var CONFIG = {"apiKey":"AIzaSyC1WXFLkdEKyszdidT2tBHZ2bjoQkVXD48","authDomain":"bangladeshishop.firebaseapp.com","projectId":"bangladeshishop","storageBucket":"bangladeshishop.firebasestorage.app","messagingSenderId":"959542850709","appId":"1:959542850709:web:b96c5cab4a0cc23d6d579c"};
   var params = new URLSearchParams(window.location.search);
-  var state = params.get('state') || '';
+  // The app passes ?state=... when it opens this page. Persist it: the
+  // Google redirect flow navigates this page away and back, and the state
+  // must survive that round-trip (sessionStorage, same tab + origin).
+  var state = params.get('state') || sessionStorage.getItem('chronoBridgeState') || '';
+  if (params.get('state')) sessionStorage.setItem('chronoBridgeState', params.get('state'));
   var msg = document.getElementById('msg');
   var back = document.getElementById('back');
 
@@ -63,14 +67,34 @@
   } else {
     try {
       firebase.initializeApp(CONFIG);
+      var auth = firebase.auth();
       var provider = new firebase.auth.GoogleAuthProvider();
-      firebase.auth().signInWithPopup(provider).then(function (result) {
-        var cred = firebase.auth.GoogleAuthProvider.credentialFromResult(result);
-        var token = cred && cred.idToken;
-        if (!token) { fail('auth/invalid-credential'); return; }
-        msg.textContent = 'Signed in! Returning to the game…';
-        backToGame('idToken=' + encodeURIComponent(token) + '&state=' + encodeURIComponent(state));
+      // REDIRECT flow (no popup): a popup fired automatically on page load
+      // is blocked by every browser's popup blocker, so the page must
+      // navigate to Google itself and pick the result up on return.
+      auth.getRedirectResult().then(function (result) {
+        if (result && result.user) {
+          var cred = firebase.auth.GoogleAuthProvider.credentialFromResult(result);
+          var token = cred && cred.idToken;
+          sessionStorage.removeItem('chronoBridgeStarted');
+          if (!token) { fail('auth/invalid-credential'); return; }
+          msg.textContent = 'Signed in! Returning to the game…';
+          backToGame('idToken=' + encodeURIComponent(token) + '&state=' + encodeURIComponent(state));
+          return;
+        }
+        // No redirect result: either a fresh visit (start the redirect) or
+        // we already went to Google and came back empty-handed (cancelled)
+        // — the flag stops an infinite redirect loop.
+        if (sessionStorage.getItem('chronoBridgeStarted')) {
+          sessionStorage.removeItem('chronoBridgeStarted');
+          fail('auth/redirect-cancelled');
+          return;
+        }
+        sessionStorage.setItem('chronoBridgeStarted', '1');
+        msg.textContent = 'Taking you to Google to sign in…';
+        auth.signInWithRedirect(provider);
       }).catch(function (e) {
+        sessionStorage.removeItem('chronoBridgeStarted');
         fail((e && e.code) || 'auth/unknown');
       });
     } catch (e) {
