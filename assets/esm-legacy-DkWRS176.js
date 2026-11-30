@@ -1,0 +1,1 @@
+(function(){System.register([`./index-legacy-CqrBbeU_.js`],function(e,t){var n,r;return{setters:[function(e){n=e.Wt,r=e.a}],execute:function(){e(`App`,r(`App`,{web:()=>n(()=>t.import(`./web-legacy-B4HzXSD5.js`).then(e=>new e.AppWeb),void 0,t.meta.url)}))}}})})();
