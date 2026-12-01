@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./web-DSa-hP82.js","./index-P9EGt3E6.js","./index-DOCAAom1.css"])))=>i.map(i=>d[i]);
+import{Yt as e,s as t}from"./index-P9EGt3E6.js";var n=t(`App`,{web:()=>e(()=>import(`./web-DSa-hP82.js`).then(e=>new e.AppWeb),__vite__mapDeps([0,1,2]),import.meta.url)});export{n as App};
