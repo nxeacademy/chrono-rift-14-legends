@@ -74,7 +74,20 @@
       // navigate to Google itself and pick the result up on return.
       auth.getRedirectResult().then(function (result) {
         if (result && result.user) {
-          var cred = firebase.auth.GoogleAuthProvider.credentialFromResult(result);
+          // The compat SDK's getRedirectResult() returns a WRAPPED result
+          // ({ user, credential, operationType, additionalUserInfo }): the
+          // OAuth credential is already extracted for us as
+          // result.credential, and the wrapper does NOT carry the raw
+          // _tokenResponse that GoogleAuthProvider.credentialFromResult()
+          // reads — so credentialFromResult(result) returns null here and
+          // every successful sign-in used to be misreported as
+          // auth/invalid-credential ("try again"). Read the credential the
+          // SDK already extracted; credentialFromResult stays only as a
+          // fallback for SDK shapes that do carry the raw response.
+          var cred = result.credential || null;
+          if (!cred) {
+            try { cred = firebase.auth.GoogleAuthProvider.credentialFromResult(result); } catch (e) { cred = null; }
+          }
           var token = cred && cred.idToken;
           sessionStorage.removeItem('chronoBridgeStarted');
           if (!token) { fail('auth/invalid-credential'); return; }
