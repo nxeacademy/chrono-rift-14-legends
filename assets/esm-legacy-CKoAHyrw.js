@@ -1,1 +1,0 @@
-(function(){System.register([`./index-legacy-CN8kYRWn.js`],function(e,t){var n,r;return{setters:[function(e){n=e.Yt,r=e.s}],execute:function(){e(`Browser`,r(`Browser`,{web:()=>n(()=>t.import(`./web-legacy-Bd4Yb3hM.js`).then(e=>new e.BrowserWeb),void 0,t.meta.url)}))}}})})();
