@@ -1,1 +1,0 @@
-(function(){System.register([`./index-legacy-diAUst-a.js`],function(e,t){var n,r;return{setters:[function(e){n=e.a,r=e.qt}],execute:function(){e(`Browser`,n(`Browser`,{web:()=>r(()=>t.import(`./web-legacy-JXpUGMwO.js`).then(e=>new e.BrowserWeb),void 0,t.meta.url)}))}}})})();
